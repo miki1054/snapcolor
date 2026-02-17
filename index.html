@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Color Trace</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="style.css" rel="stylesheet" type="text/css">
+	<script> (function(d) { var config = { kitId: 'ukp5fvt', scriptTimeout: 3000, async: true }, 
+h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),
+tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=
+true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s) })
+(document); </script>
+	
+	<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
+	
+	
+	<link rel="manifest" href="manifest.json">
+</head>
+	
+<body>
+
+
+ 
+<div class="app">
+	<div id="irisTransition" class="iris-transition"></div>
+<div id="splashScreen" class="splash-screen">
+  <div class="splash-content">
+    <img src="タイトルロゴ完成.png" alt="SNAP COLOR" class="splash-logo">
+    <p class="tap-start">タップしてスタート</p>
+  </div>
+</div>
+  <header class="header">
+   <div class="progress-wrap">
+    <span class="label">クリア率</span>
+
+
+  <div class="progress-bar">
+	   <div class="progress-inner">
+    <div class="progress-fill" style="width:40%;"></div>
+  </div></div>
+
+ 
+</div>
+
+  </header>
+
+  <!-- スクロールエリア -->
+ <main class="content">
+  <div class="grid" id="stageGrid">
+    </div>
+</main>
+<!-- モーダル -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-card">
+
+    <button class="close-btn" onclick="closeModal()"><img src="Union.svg" alt=""/></button>
+	  <div class="arrow left-arrow" onclick="changeStage(-1)">◀︎</div>
+<div class="arrow right-arrow" onclick="changeStage(1)">▶︎</div>
+
+    <div class="modal-image-container">
+      <div class="modal-image">
+        <img src="塗り絵もつ鍋見本.png" alt="">
+      </div>
+    </div>
+
+
+    <h2 id="modal-title">もつ鍋</h2>
+
+    <div class="modal-info">
+      <span class="status-badge">未達成</span>
+      <span class="time-label">制限時間 <span class="num">5</span> 分</span>
+    </div>
+  <div class="modal-palettes">
+  <img id="p1" src="パレット.svg" alt="">
+  <img id="p2" src="パレット.svg" alt="">
+  <img id="p3" src="パレット.svg" alt="">
+  <img id="p4" src="パレット塗無.svg" alt="">
+</div>
+    <button class="start-btn" onclick="startGame()">スタート</button>
+
+  </div>
+</div>
+<!-- カメラ画面 -->
+<div class="camera-screen" id="cameraScreen">
+  <div class="camera-header">
+    <div class="tabs-group">
+      <button class="camera-tab active">
+	   <img src="カメラ.svg" alt=""/>
+        <span>カメラ</span>
+      </button>
+      <button class="camera-tab inactive">
+        <img src="見本.svg" alt=""/>
+        <span>見本</span>
+      </button>
+    </div>
+    <button class="close-btn-round" onclick="closeCamera()">
+      <img src="Union.svg" alt="×"/>
+    </button>
+  </div>
+
+  <div class="camera-frame">
+  <video id="cameraVideo" autoplay playsinline></video>
+
+  <div id="sampleImageContainer" class="sample-container" style="display: none;">
+  <div class="sample-inner-box">
+    <img id="sampleViewImage" src="塗り絵もつ鍋見本.png" alt="見本">
+  </div>
+</div>
+
+  <div class="processing" id="processing">処理中…</div>
+</div>
+
+  <button class="shutter-btn" onclick="takePhoto()">
+    <img src="シャッターボタン.svg" alt=""/>
+  </button>
+</div>
+<div id="previewConfirmScreen" class="camera-screen" style="display:none; background:#9DD0D5;">
+  <div class="camera-header">
+    <p style="color:white; font-weight:bold; width:100%; text-align:center;"> 　</p>
+  </div>
+
+  <div class="camera-frame">
+    <canvas id="confirmCanvas" style="width:100%; height:100%; object-fit:cover;"></canvas>
+  </div>
+
+  <div style="display:flex; justify-content:center; gap:20px; margin-top:30px;">
+    <button class="retry-btn" onclick="retryPhoto()">撮り直し</button>
+    <button class="next-btn" onclick="goToPicker()">次へ進む</button>
+  </div>
+</div>
+<div id="pickerScreen" class="picker-screen" style="display:none;">
+  <div class="camera-header">
+    <span class="step-label" style="color: #424242; font-size: 20px;">色を選択 (あと<span id="remain-count">4</span>色)</span>
+  </div>
+  
+  <div class="canvas-container">
+    <canvas id="displayCanvas"></canvas>
+    <div id="dropper" class="dropper">
+      <img src="スポイト.svg" alt="スポイト"/>
+    </div>
+  </div>
+
+  <div class="adjustment-container" style="width: 80%; margin-top: 20px;">
+    <p style="color: #424242; font-size: 14px; margin-bottom: 5px;">彩度の調整</p>
+    <input type="range" id="saturationRange" min="0" max="200" value="100" style="width: 100%;">
+  </div>
+
+  <div class="picker-footer">
+    <div id="currentSafeColorCircle" class="color-preview-circle"></div>
+    <button class="select-btn" onclick="confirmColor()">決定</button>
+  </div>
+</div>
+
+<div id="resultModal" class="modal-overlay">
+  
+    
+    <div class="result-content">
+      <h3 class="result-title">獲得したカラー</h3>
+      
+      <div class="result-grid" id="resultGrid">
+        </div>
+
+      <button class="ok-btn" onclick="goToColoring()">OK</button>
+    </div>
+
+  
+</div>
+<div id="coloringScreen" class="camera-screen" style="display:none; background:#9DD0D5;">
+
+  
+<div class="coloring-container">
+  <div id="canvasWrapper" style="touch-action: none; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; overflow: hidden;">
+    <canvas id="coloringCanvas"></canvas>
+  </div>
+</div>
+
+  <div class="coloring-tabs-wrap">
+    <button id="tab-color" class="coloring-tab active" onclick="switchColoringTab('color')">
+      <img src="カラー.svg" style="width:28px;">
+      <span>カラー</span>
+    </button>
+    <button id="tab-sample" class="coloring-tab inactive" onclick="switchColoringTab('sample')">
+      <img src="見本.svg" style="width:28px;">
+      <span>見本</span>
+    </button>
+  </div>
+
+  <div class="coloring-main-content">
+    <div id="content-color" class="tab-panel">
+      <div class="palette-area" id="paletteArea"></div>
+    </div>
+    
+    <div id="content-sample" class="tab-panel" style="display:none;">
+      <div class="sample-display-box">
+        <img id="coloringSampleImage" src="塗り絵もつ鍋見本.png"  alt="見本">
+      </div>
+    </div>
+  
+
+ <div class="coloring-footer-nav">
+  <div class="nav-capsule">
+    <div class="nav-item side-btn" onclick="backToTop()">
+      <div class="nav-arrow left-arrow">
+        <img src="戻る矢印.svg" alt="戻る">
+      </div>
+      <span class="label-stop">中止する</span>
+    </div>
+
+    <div class="nav-item side-btn" onclick="finishColoring()">
+      <div class="nav-arrow right-arrow">
+        <img src="次へ矢印.svg" alt="完成">
+      </div>
+      <span class="label-finish">完成！</span>
+    </div>
+  </div>
+
+  <div class="nav-center-btn" onclick="addMoreColors()">
+   <div class="camera-area">
+ <div class="camera-circle-large">
+      <img src="カメラ.svg" alt="カメラ" class="camera-icon-img">
+      <span class="camera-add-text">追加で写真を撮る</span>
+    </div>
+	   </div>
+  </div>
+</div>
+	
+</div>
+</div>
+<div id="scoreScreen" class="camera-screen" style="display:none; background:#9DD0D5;">
+  <div class="camera-header">
+    <h2 id="score-stage-name" style="color: #333; font-size: 24px;">もつ鍋</h2>
+  </div>
+
+  <div class="comparison-container">
+    <div class="score-frame">
+      <canvas id="finalCanvas"></canvas>
+    </div>
+  </div>
+
+  <div class="score-display-area">
+    <div class="result-banner">完成</div>
+    <div class="score-text">
+      あなたのスコア <span id="score-number" class="big-num">0</span> 点
+    </div>
+  </div>
+
+
+<button class="start-btn" style="width: 60%; margin-top: 200px;" onclick="resetAndGoTop()">トップに戻る</button>
+</div>
+	</div>
+<script>
+
+</script>
+<script>
+// 1. BGMの初期設定
+const bgm = new Audio('bgm.wav');
+bgm.loop = true; // 繰り返し再生を有効にする
+bgm.volume = 0.5; // 音量は適宜調整してください（0.0〜1.0）
+
+// 2. BGMを開始する関数
+function startBGM() {
+  // ブラウザの制限により、ユーザーの操作（タップ）後に再生を開始する必要があります
+  bgm.play().catch(error => {
+    console.log("BGMの自動再生がブロックされました。操作後に再生されます。");
+  });
+}
+
+// 3. スプラッシュ画面をタップした時にBGMをスタートさせる
+window.addEventListener('DOMContentLoaded', () => {
+  const splash = document.getElementById('splashScreen');
+  if(splash) {
+    splash.addEventListener('click', () => {
+      startBGM(); // ここでBGMを開始！
+      
+      // （既存のフェードアウト処理）
+      splash.style.transition = 'opacity 0.5s ease';
+      splash.style.opacity = '0';
+      setTimeout(() => {
+        splash.style.display = 'none';
+      }, 500);
+    });
+  }
+});
+</script>
+	<script>
+		
+	</script>
+<script>
+	// 音声ファイルを準備
+const tapSound = new Audio('選択するときの音.mp3');
+
+// 音を鳴らす共通関数
+function playTapSound() {
+  tapSound.currentTime = 0; // 連続タップ対応
+  tapSound.play().catch(e => console.log("Audio play blocked")); 
+}
+
+// ページ内のすべてのボタン等にイベントを登録する関数
+function setupButtonSounds() {
+  // 対象：buttonタグ、onclick属性がある要素、特定のクラスを持つ要素
+  const interactiveElements = document.querySelectorAll(
+    '.button, .card, .arrow,.nav-item, .nav-center-btn, .splash-screen,.card,.card-body,.grid,.color-chip,.content-color'
+  );
+
+  interactiveElements.forEach(el => {
+    // 重複登録を避けるため、一旦削除してから追加（初期化用）
+    el.removeEventListener('pointerdown', playTapSound);
+    el.addEventListener('pointerdown', playTapSound);
+  });
+}
+
+// 1. 初回読み込み時に実行
+window.addEventListener('DOMContentLoaded', () => {
+  setupButtonSounds();
+  
+  // 2. スプラッシュ画面消去時など、動的に要素が増減する場合に備えて
+  // 必要であれば特定のタイミングで setupButtonSounds() を再度呼ぶ
+});
+
+// 3. 【重要】JavaScriptで生成される「カード」用
+// initApp関数の最後などで setupButtonSounds() を呼び出すように書き換えます
+const originalInitApp = initApp;
+initApp = function() {
+  originalInitApp();
+  setupButtonSounds(); // カードが生成された後に音を設定
+};
+</script>
+	<script>
+	// 音声ファイルを準備
+const tapSound = new Audio('見本と切り替え.wav');
+
+// 音を鳴らす共通関数
+function playTapSound() {
+  tapSound.currentTime = 0; // 連続タップ対応
+  tapSound.play().catch(e => console.log("Audio play blocked")); 
+}
+
+// ページ内のすべてのボタン等にイベントを登録する関数
+function setupButtonSounds() {
+  // 対象：buttonタグ、onclick属性がある要素、特定のクラスを持つ要素
+  const interactiveElements = document.querySelectorAll(
+    '.camera-tab, .coloring-tab,'
+  );
+
+  interactiveElements.forEach(el => {
+    // 重複登録を避けるため、一旦削除してから追加（初期化用）
+    el.removeEventListener('pointerdown', playTapSound);
+    el.addEventListener('pointerdown', playTapSound);
+  });
+}
+
+// 1. 初回読み込み時に実行
+window.addEventListener('DOMContentLoaded', () => {
+  setupButtonSounds();
+  
+  // 2. スプラッシュ画面消去時など、動的に要素が増減する場合に備えて
+  // 必要であれば特定のタイミングで setupButtonSounds() を再度呼ぶ
+});
+
+// 3. 【重要】JavaScriptで生成される「カード」用
+// initApp関数の最後などで setupButtonSounds() を呼び出すように書き換えます
+const originalInitApp = initApp;
+initApp = function() {
+  originalInitApp();
+  setupButtonSounds(); // カードが生成された後に音を設定
+};
+</script>
+<script>
+// 1. 音声ファイルを準備
+const startSound = new Audio('スタート音2.mp3');
+
+// 2. 音を鳴らす共通関数
+function playStartSound() {
+  startSound.currentTime = 0;
+  // ブラウザ制限を回避するため、playの結果をハンドリング
+  const playPromise = startSound.play();
+  if (playPromise !== undefined) {
+    playPromise.catch(error => {
+      console.log("再生がブロックされました。ユーザー操作が必要です:", error);
+    });
+  }
+}
+
+// 3. 全てのスタートボタンにイベントを付与する関数
+function setupStartButtonSounds() {
+  // すべての .start-btn を取得
+  const startBtns = document.querySelectorAll('.start-btn');
+  startBtns.forEach(btn => {
+    // 既存のイベントを削除してから、clickイベントで登録（iOS対策）
+    btn.removeEventListener('click', playStartSound);
+    btn.addEventListener('click', playStartSound);
+  });
+}
+
+// 4. 初回実行
+window.addEventListener('DOMContentLoaded', () => {
+  setupStartButtonSounds();
+});
+
+// 5. 【重要】モーダルの中身が書き換わった後に再実行
+// updateModalContentの中でボタンが描き直されるため、ここでの実行が必須です
+const originalUpdateModalContent = updateModalContent;
+updateModalContent = function() {
+  if (typeof originalUpdateModalContent === 'function') {
+    originalUpdateModalContent();
+  }
+  // モーダルの画像やテキストが更新された直後に、ボタンに音を紐付け直す
+  setupStartButtonSounds();
+};
+</script>
+<script>
+/* ==========================================
+   0. アプリ初期化・ステージ管理
+   ========================================== */
+/* ==========================================
+   0. アプリ初期化・ステージ管理
+   ========================================== */
+const STAGES = [
+  { id: 'motsunabe', name: 'もつ鍋', thumb: '塗り絵もつ鍋見本.png', line: '塗り絵もつ鍋茶.png', colors: 4, time: 5 },
+  { id: 'ramen', name: 'らーめん', thumb: '塗り絵らーめん見本.png', line: '塗り絵らーめん茶.png', colors: 3, time: 3 },
+  { id: 'crepe', name: 'クレープ', thumb: '塗り絵クレープ見本.png', line: '塗り絵クレープ茶.png', colors: 2, time: 5 },
+  { id: 'sushi', name: '寿司', thumb: '塗り絵寿司見本.png', line: '塗り絵寿司茶.png', colors: 1, time: 8 },
+  { id: 'creamsoda', name: 'クリームソーダ', thumb: '塗り絵クリームソーダ見本.png', line: '塗り絵クリームソーダ茶.png', colors: 1, time: 8 },
+  { id: 'taiyaki', name: 'たい焼き', thumb: '塗り絵タイ焼き見本.png', line: '塗り絵タイ焼き茶.png', colors: 1, time: 8 },
+];
+
+let currentStage = null; 
+let currentStageIndex = 0; 
+
+// ステージ一覧の生成
+function initApp() {
+  const grid = document.getElementById('stageGrid');
+  if(!grid) return;
+  grid.innerHTML = ''; 
+  
+  STAGES.forEach((stage, index) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    // IDではなくインデックスを渡すように変更
+    card.onclick = () => openModalByIndex(index);
+
+    let paletteHtml = '';
+    for(let i = 1; i <= 4; i++) {
+      const src = (i <= stage.colors) ? 'パレット.svg' : 'パレット塗無.svg';
+      paletteHtml += `<img src="${src}" style="width:24px; height:24px;">`;
+    }
+
+    card.innerHTML = `
+      <div class="card-body"><img src="${stage.thumb}" alt=""/></div>
+      <div class="card-footer">
+        <p>${stage.name}</p>
+        <div class="icons">
+          ${paletteHtml}
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// モーダルを開く（インデックス指定）
+async function openModalByIndex(index) {
+  currentStageIndex = index;
+  await updateModalContent();
+  document.getElementById('modal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+// 矢印ボタンでの切り替え
+function changeStage(direction) {
+  currentStageIndex += direction;
+  if (currentStageIndex >= STAGES.length) currentStageIndex = 0;
+  if (currentStageIndex < 0) currentStageIndex = STAGES.length - 1;
+  updateModalContent();
+}
+
+// モーダルの内容を現在のインデックスに基づいて更新
+async function updateModalContent() {
+  currentStage = STAGES[currentStageIndex];
+  if (!currentStage) return;
+
+  // テキスト・見本画像
+  document.getElementById('modal-title').textContent = currentStage.name;
+  document.querySelector('.time-label .num').textContent = currentStage.time;
+  document.querySelector('.modal-image img').src = currentStage.thumb;
+  
+  // 撮影画面用の残りカウント（ステージの目標色数に合わせる）
+  document.getElementById('remain-count').textContent = currentStage.colors;
+
+  // パレットアイコンの更新 (レベルに応じた表示)
+  const level = currentStage.colors;
+  for (let i = 1; i <= 4; i++) {
+    const pEl = document.getElementById('p' + i);
+    if (pEl) {
+      pEl.src = (i <= level) ? 'パレット.svg' : 'パレット塗無.svg';
+    }
+  }
+	targetSampleColors = await extractSampleColors(currentStage.thumb, currentStage.colors);
+  console.log("解析された正解の色:", targetSampleColors);
+
+  // カメラ画面用の見本画像も更新
+  const sampleImg = document.getElementById('sampleViewImage');
+  if (sampleImg) {
+    sampleImg.src = currentStage.thumb;
+  }
+	const coloringSampleImg = document.getElementById('coloringSampleImage');
+  if (coloringSampleImg) {
+    coloringSampleImg.src = currentStage.thumb;
+  }
+	
+}
+
+// 既存の重複していた openModal(stageId) 関数は削除してください
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+/* ==========================================
+   イベントリスナー登録
+   ========================================== */
+window.addEventListener('DOMContentLoaded', () => {
+  // 1. ステージ一覧を準備
+  initApp();
+
+  // 2. スプラッシュ画面のクリックイベント
+  const splash = document.getElementById('splashScreen');
+  if(splash) {
+    splash.addEventListener('click', () => {
+      splash.style.transition = 'opacity 0.5s ease';
+      splash.style.opacity = '0';
+      setTimeout(() => {
+        splash.style.display = 'none';
+      }, 500);
+    });
+  }
+
+  // --- 既存のカメラタブ切り替えロジック ---
+  const cameraTab = document.querySelector('.camera-tab:nth-child(1)');
+  const sampleTab = document.querySelector('.camera-tab:nth-child(2)');
+  const video = document.getElementById('cameraVideo');
+  const sampleContainer = document.getElementById('sampleImageContainer'); 
+
+  if(cameraTab && sampleTab) {
+      cameraTab.addEventListener('click', () => {
+        cameraTab.classList.replace('inactive', 'active');
+        sampleTab.classList.replace('active', 'inactive');
+        video.style.display = 'block';
+        sampleContainer.style.display = 'none';
+      });
+
+      sampleTab.addEventListener('click', () => {
+        sampleTab.classList.replace('inactive', 'active');
+        cameraTab.classList.replace('active', 'inactive');
+        video.style.display = 'none';
+        sampleContainer.style.display = 'flex';
+      });
+  }
+
+  // スポイト移動・彩度調整などのイベント
+  const pickerContainer = document.querySelector('.canvas-container');
+  const dropper = document.getElementById('dropper');
+  if(pickerContainer) {
+      pickerContainer.addEventListener('pointermove', handleDropperMove);
+  }
+  
+  const satRange = document.getElementById('saturationRange');
+  if(satRange) {
+      satRange.addEventListener('input', applySaturation);
+  }
+});
+
+// (既存の handleDropperMove, applySaturation, startGame などの関数が続く...)
+</script>
+<script>
+/* ==========================================
+   1. グローバル変数・初期設定
+   ========================================== */
+let stream;
+let selectedColors = []; // 獲得した色の累積
+let currentColor = { r: 0, g: 0, b: 0, css: "" }; // 現在スポイトで選んでいる色
+let baseColorHSL = { h: 0, s: 0, l: 0 };
+let coloringCtx;
+let selectedPaintColor = "rgb(255, 0, 0)"; // 塗りつぶし用選択色
+let isCanvasInitialized = false; // 塗り絵下絵の初回ロードフラグ
+let targetSampleColors = []
+let currentSessionColorCount = 0; // 今回の撮影（スポイト画面）で選んだ数
+/* ==========================================
+   2. カメラ・撮影機能
+   ========================================== */
+
+async function startGame() {
+  const iris = document.getElementById('irisTransition');
+  
+  // 1. 円を広げて画面を覆い隠す
+  iris.classList.add('is-active');
+  
+  // アニメーションの途中で裏側の画面を切り替える
+  setTimeout(async () => {
+    // 既存のモーダルを閉じる・カメラ画面を出す処理
+    closeModal();
+    document.getElementById('cameraScreen').style.display = 'block';
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+        audio: false
+      });
+      document.getElementById('cameraVideo').srcObject = stream;
+    } catch (err) {
+      console.error(err);
+    }
+
+    // 2. 準備ができたら円を縮めてカメラ画面を見せる
+    // 少し待ってから（0.2秒ほど）戻すと、「切り替わった感」が出ます
+    setTimeout(() => {
+      iris.classList.remove('is-active');
+    }, 200);
+
+  }, 600); // CSSの transition（0.6s）に合わせる
+}
+
+// カメラ終了
+function closeCamera() {
+  document.getElementById('cameraScreen').style.display = 'none';
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+  }
+}
+
+// 撮影実行
+function takePhoto() {
+  const video = document.getElementById('cameraVideo');
+  const confirmCanvas = document.getElementById('confirmCanvas');
+  const processing = document.getElementById('processing');
+
+  confirmCanvas.width = video.videoWidth;
+  confirmCanvas.height = video.videoHeight;
+  const ctx = confirmCanvas.getContext('2d');
+  ctx.drawImage(video, 0, 0);
+
+  processing.style.display = 'flex';
+
+  setTimeout(() => {
+    const lowResDataUrl = makeLowResolution(confirmCanvas, 40);
+    const img = new Image();
+    img.onload = () => {
+      ctx.clearRect(0, 0, confirmCanvas.width, confirmCanvas.height);
+      ctx.drawImage(img, 0, 0);
+      processing.style.display = 'none';
+      document.getElementById('cameraScreen').style.display = 'none';
+      document.getElementById('previewConfirmScreen').style.display = 'flex';
+    };
+    img.src = lowResDataUrl;
+  }, 1200);
+}
+
+// モザイク処理
+function makeLowResolution(sourceCanvas, scale) {
+  const w = sourceCanvas.width;
+  const h = sourceCanvas.height;
+  const smallCanvas = document.createElement('canvas');
+  smallCanvas.width = scale;
+  smallCanvas.height = scale * (h / w);
+  const sctx = smallCanvas.getContext('2d');
+  sctx.drawImage(sourceCanvas, 0, 0, smallCanvas.width, smallCanvas.height);
+
+  const outputCanvas = document.createElement('canvas');
+  outputCanvas.width = w;
+  outputCanvas.height = h;
+  const octx = outputCanvas.getContext('2d');
+  octx.imageSmoothingEnabled = false;
+  octx.drawImage(smallCanvas, 0, 0, smallCanvas.width, smallCanvas.height, 0, 0, w, h);
+  return outputCanvas.toDataURL();
+}
+/* --- 塗り絵画面のタブ切り替え --- */
+function switchColoringTab(type) {
+  const colorTab = document.getElementById('tab-color');
+  const sampleTab = document.getElementById('tab-sample');
+  const colorContent = document.getElementById('content-color');
+  const sampleContent = document.getElementById('content-sample');
+
+  if (type === 'color') {
+    colorTab.classList.replace('inactive', 'active');
+    sampleTab.classList.replace('active', 'inactive');
+    colorContent.style.display = 'block';
+    sampleContent.style.display = 'none';
+  } else {
+    sampleTab.classList.replace('inactive', 'active');
+    colorTab.classList.replace('active', 'inactive');
+    colorContent.style.display = 'none';
+    sampleContent.style.display = 'block';
+  }
+}
+
+/* --- 塗り絵開始時の処理を更新 --- */
+function startColoring(colors) {
+  const canvas = document.getElementById('coloringCanvas');
+  coloringCtx = canvas.getContext('2d', { willReadFrequently: true });
+
+  // 1. ステージ情報の反映
+  document.getElementById('coloring-stage-name').textContent = currentStage.name;
+  const sampleImg = document.getElementById('coloringSampleImage');
+  if (sampleImg && currentStage) {
+    sampleImg.src = currentStage.thumb;
+  }
+
+  // 2. キャンバスの初期化（初回のみ、またはステージ切り替え時）
+  if (!isCanvasInitialized) {
+    const img = new Image();
+    img.src = currentStage.line;
+    img.onload = () => {
+      canvas.width = 660;
+      canvas.height = 660;
+      
+      // 作業用キャンバスで線画補正
+      const tCanvas = document.createElement('canvas');
+      tCanvas.width = 660; tCanvas.height = 660;
+      const tCtx = tCanvas.getContext('2d');
+      tCtx.drawImage(img, 0, 0, 660, 660);
+      
+      const imgData = tCtx.getImageData(0, 0, 660, 660);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        // アルファ値が100より大きい（線の部分）を茶色に変換
+        if (data[i + 3] > 100) { 
+          data[i] = 157;     // R
+          data[i + 1] = 118; // G
+          data[i + 2] = 31;  // B
+          data[i + 3] = 255; // A
+        } else { 
+          data[i + 3] = 0;   // 塗りエリアは完全に透明にする
+        }
+      }
+      tCtx.putImageData(imgData, 0, 0);
+      
+      // 本番キャンバスに描画
+      coloringCtx.clearRect(0, 0, canvas.width, canvas.height);
+      coloringCtx.drawImage(tCanvas, 0, 0);
+      isCanvasInitialized = true;
+    };
+    
+    // イベントリスナー登録（一度だけ）
+    canvas.addEventListener('pointerdown', handleColoringTap);
+  }
+
+  // 3. UIの初期化
+  updatePalette(colors);
+  switchColoringTab('color'); // 最初はカラータブを表示
+}
+// pointerdown時の処理を外に出して管理しやすく
+function handleColoringTap(e) {
+  const canvas = document.getElementById('coloringCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const x = Math.floor((e.clientX - rect.left) * scaleX);
+  const y = Math.floor((e.clientY - rect.top) * scaleY);
+  floodFill(x, y, selectedPaintColor);
+}
+/* ==========================================
+   3. 画面遷移ロジック
+   ========================================== */
+
+function retryPhoto() {
+  document.getElementById('previewConfirmScreen').style.display = 'none';
+  document.getElementById('cameraScreen').style.display = 'block';
+}
+
+// 確認画面 -> スポイト画面へ
+function goToPicker() {
+	
+	currentSessionColorCount = 0; // カウントをリセット
+  document.getElementById('remain-count').textContent = "4";
+  const confirmCanvas = document.getElementById('confirmCanvas');
+  const displayCanvas = document.getElementById('displayCanvas');
+	
+	
+  
+  displayCanvas.width = confirmCanvas.width;
+  displayCanvas.height = confirmCanvas.height;
+  displayCanvas.getContext('2d').drawImage(confirmCanvas, 0, 0);
+
+  document.getElementById('previewConfirmScreen').style.display = 'none';
+  document.getElementById('pickerScreen').style.display = 'flex';
+}
+
+// 獲得結果 -> 塗り絵画面へ
+function goToColoring() {
+  // モーダルを隠す
+  document.getElementById('resultModal').style.display = 'none';
+  // スポイト画面も隠す
+  document.getElementById('pickerScreen').style.display = 'none';
+  // 塗り絵画面を表示
+  document.getElementById('coloringScreen').style.display = 'flex';
+  
+  startColoring(selectedColors); 
+}
+
+/* --- 修正ポイント：ページ遷移の代わりに画面の非表示・表示を切り替える --- */
+
+// 塗り絵画面 -> スコア画面へ
+// 塗り絵画面 -> スコア画面へ
+function finishColoring() {
+  const coloringCanvas = document.getElementById('coloringCanvas');
+  const finalCanvas = document.getElementById('finalCanvas');
+  const fCtx = finalCanvas.getContext('2d');
+const scoreTitle = document.getElementById('score-stage-name');
+  if (scoreTitle && currentStage) {
+    scoreTitle.textContent = currentStage.name;
+  }
+
+  finalCanvas.width = coloringCanvas.width;
+  finalCanvas.height = coloringCanvas.height;
+  fCtx.drawImage(coloringCanvas, 0, 0);
+
+  document.getElementById('coloringScreen').style.display = 'none';
+  document.getElementById('scoreScreen').style.display = 'flex';
+
+  const finalScore = calculateScore(); 
+  animateScore(finalScore);
+
+  // 重要：次に備えてデータをリセットする準備
+  // reloadに頼らず、変数を初期化する関数を呼ぶのが理想です
+}
+
+// 最初の画面に戻る関数（リロードせず、変数をリセットする）
+function backToTop() {
+  // すべての画面を隠す
+  const screens = ['cameraScreen', 'previewConfirmScreen', 'pickerScreen', 'coloringScreen', 'scoreScreen'];
+  screens.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.display = 'none';
+  });
+  
+  // モーダルを隠す
+  document.getElementById('modal').style.display = 'none';
+  document.getElementById('resultModal').style.display = 'none';
+
+  // 変数のリセット
+  selectedColors = [];
+  isCanvasInitialized = false; 
+  document.getElementById('remain-count').textContent = "4";
+  
+  // スクロール禁止解除
+  document.body.style.overflow = '';
+}
+
+/* --- HTML内の onclick="location.reload()" を backToTop() に書き換えてください --- */
+
+// 塗り絵中 -> 追加撮影へ
+function addMoreColors() {
+  document.getElementById('coloringScreen').style.display = 'none';
+  document.getElementById('cameraScreen').style.display = 'block';
+  // 獲得済みカラー数は維持される
+  document.getElementById('remain-count').textContent = "4";
+}
+
+/* ==========================================
+   4. スポイト・色計算ロジック
+   ========================================== */
+
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h, s, l = (max + min) / 2;
+  if (max === min) { h = s = 0; } else {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      case b: h = (r - g) / d + 4; break;
+    }
+    h /= 6;
+  }
+  return { h: h * 360, s: s * 100, l: l * 100 };
+}
+
+function hslToRgb(h, s, l) {
+  s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return {
+    r: Math.round(255 * f(0)), g: Math.round(255 * f(8)), b: Math.round(255 * f(4))
+  };
+}
+
+function updateCurrentColor(r, g, b) {
+  baseColorHSL = rgbToHsl(r, g, b);
+  applySaturation();
+}
+
+function applySaturation() {
+  const satScale = document.getElementById('saturationRange').value / 100;
+  let newS = baseColorHSL.s * satScale;
+  if (newS > 100) newS = 100;
+  const rgb = hslToRgb(baseColorHSL.h, newS, baseColorHSL.l);
+  currentColor = {
+    r: rgb.r, g: rgb.g, b: rgb.b,
+    css: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`
+  };
+  document.getElementById('currentSafeColorCircle').style.background = currentColor.css;
+}
+
+function confirmColor() {
+  if (!currentColor.css) return;
+  
+  selectedColors.push(currentColor.css);
+  currentSessionColorCount++; // 今回のセッションのカウントを増やす
+
+  // 残り回数の表示（4から引く）
+  const remain = 4 - currentSessionColorCount;
+  document.getElementById('remain-count').textContent = Math.max(0, remain);
+
+  // 4色選んだら結果表示
+  if (currentSessionColorCount >= 4) {
+    showResult();
+  }
+}
+
+/* ==========================================
+   4. スポイト・色計算ロジック 内
+   ========================================== */
+
+function showResult() {
+  const grid = document.getElementById('resultGrid');
+  grid.innerHTML = '';
+  
+  // 直近で獲得した4色を表示
+  const lastFour = selectedColors.slice(-4);
+  lastFour.forEach(color => {
+    const div = document.createElement('div');
+    div.className = 'result-item';
+    div.style.backgroundColor = color;
+    // 見た目を整えるためのスタイルをJSでも追加
+    div.style.width = '60px';
+    div.style.height = '60px';
+    div.style.borderRadius = '10px';
+    grid.appendChild(div);
+  });
+  
+  // モーダルを表示
+  document.getElementById('resultModal').style.display = 'flex';
+  
+  // 【修正】ここをコメントアウトすることで、スポイト画面の上に重なります
+  // document.getElementById('pickerScreen').style.display = 'none'; 
+}
+
+/* ==========================================
+   5. 塗り絵システム（FloodFill）
+   ========================================== */
+/* ==========================================
+   5. 塗り絵システム（FloodFill）
+   ========================================== */
+function startColoring(colors) {
+  const canvas = document.getElementById('coloringCanvas');
+  coloringCtx = canvas.getContext('2d', { willReadFrequently: true });
+
+  if (!isCanvasInitialized) {
+    const img = new Image();
+    // ここでcurrentStageの線画を読み込む
+    img.src = currentStage.line;
+
+    img.onload = () => {
+      // キャンバスサイズ
+      canvas.width = 660;
+      canvas.height = 660;
+
+      // --- 作業用キャンバス ---
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = 660;
+      tempCanvas.height = 660;
+      const tCtx = tempCanvas.getContext('2d');
+
+      // 元画像を描画
+      tCtx.drawImage(img, 0, 0, 660, 660);
+
+      const imgData = tCtx.getImageData(0, 0, 660, 660);
+      const data = imgData.data;
+
+      // --- 線画補正処理 ---
+      for (let i = 0; i < data.length; i += 4) {
+        const alpha = data[i + 3];
+
+        if (alpha > 100) {
+          // 線：くっきり茶色
+          data[i]     = 157;
+          data[i + 1] = 118;
+          data[i + 2] = 31;
+          data[i + 3] = 255;
+        } else {
+          // 塗りエリア：完全透明
+          data[i + 3] = 0;
+        }
+      }
+
+      // 補正結果を tempCanvas に反映
+      tCtx.putImageData(imgData, 0, 0);
+
+      // 👉 本番キャンバスに描画（← これが重要）
+      coloringCtx.clearRect(0, 0, canvas.width, canvas.height);
+      coloringCtx.drawImage(tempCanvas, 0, 0);
+
+      isCanvasInitialized = true;
+    };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const x = Math.floor((e.clientX - rect.left) * scaleX);
+      const y = Math.floor((e.clientY - rect.top) * scaleY);
+      floodFill(x, y, selectedPaintColor);
+    });
+  }
+
+  updatePalette(colors);
+}
+function floodFill(startX, startY, fillColor) {
+  const imageData = coloringCtx.getImageData(
+    0, 0,
+    coloringCtx.canvas.width,
+    coloringCtx.canvas.height
+  );
+  const data = imageData.data;
+  const width = imageData.width;
+  const height = imageData.height;
+
+  const getPixel = (x, y) => {
+    const i = (y * width + x) * 4;
+    return [data[i], data[i+1], data[i+2], data[i+3]];
+  };
+
+  const targetColor = getPixel(startX, startY);
+  const fillRGB = fillColor.match(/\d+/g).map(Number);
+
+ // ⭐ 修正: タップした場所が「茶色の線」そのものなら、塗りつぶしを開始しない
+  if (targetColor[0] === 157 && targetColor[1] === 118 && targetColor[2] === 31) return;
+  
+  // ⭐ 修正: すでに同じ色で塗られている場合は処理をスキップ（無限ループ防止）
+  if (targetColor[0] === fillRGB[0] && targetColor[1] === fillRGB[1] && targetColor[2] === fillRGB[2]) return;
+  const stack = [[startX, startY]];
+
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    const i = (y * width + x) * 4;
+
+    if (!matchColor(x, y, targetColor, data, width)) continue;
+
+    // 塗る
+    data[i]     = fillRGB[0];
+    data[i + 1] = fillRGB[1];
+    data[i + 2] = fillRGB[2];
+    data[i + 3] = 255;
+
+    if (x > 0) stack.push([x - 1, y]);
+    if (x < width - 1) stack.push([x + 1, y]);
+    if (y > 0) stack.push([x, y - 1]);
+    if (y < height - 1) stack.push([x, y + 1]);
+  }
+
+  coloringCtx.putImageData(imageData, 0, 0);
+}
+/* --- JavaScript (516行目付近) --- */
+
+function matchColor(x, y, target, data, width) {
+  const i = (y * width + x) * 4;
+  const r = data[i];
+  const g = data[i + 1];
+  const b = data[i + 2];
+  const a = data[i + 3];
+
+  // 1. 線の色は塗れないようにする (茶色の線: R=157, G=118, B=31)
+  // 線の色の判定を少し柔軟に持たせます
+  const isLine = (r === 157 && g === 118 && b === 31);
+  if (isLine) return false;
+
+  // 2. 透明なエリア、または既に何らかの色が塗られているエリアならOK
+  // ターゲット（最初にタップした場所）の色と似ている間は塗り続ける
+  return Math.abs(r - target[0]) < 10 &&
+         Math.abs(g - target[1]) < 10 &&
+         Math.abs(b - target[2]) < 10;
+}
+// 見本画像から「正解の色」を取得する関数
+async function extractSampleColors(imageSrc, colorCount) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+    img.src = imageSrc;
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+
+      // 画像のピクセルデータを取得
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const colorMap = {};
+
+      // 10ピクセルおきに色をカウント
+      for (let i = 0; i < data.length; i += 40) {
+        if (data[i + 3] < 128) continue; // 透明は除外
+        const rgb = `rgb(${data[i]},${data[i+1]},${data[i+2]})`;
+        // 線画の色（茶色系）は除外
+        if (Math.abs(data[i]-157) < 20 && Math.abs(data[i+1]-118) < 20) continue;
+        
+        colorMap[rgb] = (colorMap[rgb] || 0) + 1;
+      }
+
+      // 出現頻度順にソートして、必要な色数分だけ取得
+      const sortedColors = Object.keys(colorMap).sort((a, b) => colorMap[b] - colorMap[a]);
+      resolve(sortedColors.slice(0, colorCount));
+    };
+  });
+}
+/* ==========================================
+   6. 採点・アニメーション
+   ========================================== */
+function calculateScore() {
+  const canvas = document.getElementById('coloringCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }); // パフォーマンス向上
+  const { width: w, height: h } = canvas;
+  const data = ctx.getImageData(0, 0, w, h).data;
+
+  const step = 5; // 精度を上げる（20 -> 5）
+  let totalScore = 0;
+  let count = 0;
+
+  // 線画の色（除外用）
+  const lineR = 157, lineG = 118, lineB = 31;
+	
+	
+
+  for (let y = 0; y < h; y += step) {
+    for (let x = 0; x < w; x += step) {
+      const i = (y * w + x) * 4;
+      const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+
+      // 透明部分（未着色）や線画は計算から除外
+      if (a < 10) continue; 
+      if (Math.abs(r - lineR) < 10 && Math.abs(g - lineG) < 10 && Math.abs(b - lineB) < 10) continue;
+
+      let minDeltaE = Infinity;
+      const currentLab = rgbToLab([r, g, b]);
+
+      targetSampleColors.forEach(css => {
+  const rgb = css.match(/\d+/g).map(Number);
+  const dE = deltaE(currentLab, rgbToLab(rgb));
+  if (dE < minDeltaE) minDeltaE = dE;
+});
+
+      // 精度を上げたスコア計算
+      // ΔE = 2.3程度が「人間が識別できる限界」と言われています
+      let pixelScore;
+      if (minDeltaE <= 2) {
+        pixelScore = 100; // 完璧
+      } else if (minDeltaE <= 10) {
+        pixelScore = 100 - (minDeltaE * 2); // 軽微な差
+      } else {
+        pixelScore = Math.max(0, 80 - (minDeltaE * 1.5)); // 明らかな違い
+      }
+
+      totalScore += pixelScore;
+      count++;
+    }
+  }
+
+  if (count === 0) return 0;
+
+  let finalScore = totalScore / count;
+
+  // 100点満点を許容し、小数点以下を四捨五入
+  return Math.min(100, Math.round(finalScore));
+}
+	
+function rgbToLab([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  [r, g, b] = [r, g, b].map(v =>
+    v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92
+  );
+
+  let x = (r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047;
+  let y = (r * 0.2126 + g * 0.7152 + b * 0.0722);
+  let z = (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883;
+
+  [x, y, z] = [x, y, z].map(v =>
+    v > 0.008856 ? Math.cbrt(v) : (7.787 * v) + 16 / 116
+  );
+
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+
+function deltaE(lab1, lab2) {
+  return Math.sqrt(
+    (lab1[0] - lab2[0]) ** 2 +
+    (lab1[1] - lab2[1]) ** 2 +
+    (lab1[2] - lab2[2]) ** 2
+  );
+}
+
+
+function animateScore(target) {
+  let current = 0;
+  const scoreEl = document.getElementById('score-number');
+  const timer = setInterval(() => {
+    if (current >= target) { clearInterval(timer); } 
+    else { current++; scoreEl.textContent = current; }
+  }, 30);
+}
+function updatePalette(colors) {
+  const palette = document.getElementById('paletteArea');
+  palette.innerHTML = '';
+
+  colors.forEach((color, index) => {
+    const div = document.createElement('div');
+    div.className = 'color-chip';
+    div.style.backgroundColor = color;
+
+    div.onclick = () => {
+      selectedPaintColor = color;
+      document.querySelectorAll('.color-chip').forEach(c =>
+        c.classList.remove('selected')
+      );
+      div.classList.add('selected');
+    };
+
+    // ⭐ 最初の色を自動選択
+    if (index === 0) {
+      selectedPaintColor = color;
+      div.classList.add('selected');
+    }
+
+    palette.appendChild(div);
+  });
+}
+
+/* ==========================================
+   7. イベントリスナー登録
+   ========================================== */
+
+window.addEventListener('DOMContentLoaded', () => {
+
+  // カメラ画面のタブ切り替え
+  const cameraTab = document.querySelector('.camera-tab:nth-child(1)');
+  const sampleTab = document.querySelector('.camera-tab:nth-child(2)');
+  const video = document.getElementById('cameraVideo');
+  const sampleContainer = document.getElementById('sampleImageContainer'); 
+
+  cameraTab.addEventListener('click', () => {
+    cameraTab.classList.replace('inactive', 'active');
+    sampleTab.classList.replace('active', 'inactive');
+    video.style.display = 'block';
+    sampleContainer.style.display = 'none';
+  });
+
+  sampleTab.addEventListener('click', () => {
+    sampleTab.classList.replace('inactive', 'active');
+    cameraTab.classList.replace('active', 'inactive');
+    video.style.display = 'none';
+    sampleContainer.style.display = 'flex';
+  });
+
+  // スポイト移動
+  // スポイト移動
+  const pickerContainer = document.querySelector('.canvas-container');
+  const dropper = document.getElementById('dropper');
+
+  pickerContainer.addEventListener('pointermove', (e) => {
+  const rect = pickerContainer.getBoundingClientRect();
+  const canvas = document.getElementById('displayCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  // 1. マウスの位置（CSSピクセル）
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  // 2. スポイト画像の表示位置
+  dropper.style.left = `${x - 40}px`;
+  dropper.style.top = `${y - 40}px`;
+
+  // 3. 取得位置のオフセット（先端に合わせる）
+  const offsetX = 17; 
+  const offsetY = 1;
+
+  // 4. キャンバス上の実際のピクセル座標に変換（必ず整数にする）
+  const px = Math.floor((x + offsetX) * (canvas.width / rect.width));
+  const py = Math.floor((y + offsetY) * (canvas.height / rect.height));
+
+  // 5. 範囲外チェック（1ピクセルでも外れたら処理しない）
+  if (px < 0 || px >= canvas.width || py < 0 || py >= canvas.height) {
+    return;
+  }
+
+  // 6. 1ピクセルだけ取得
+  const pixel = ctx.getImageData(px, py, 1, 1).data;
+
+  // pixel[0]=R, [1]=G, [2]=B, [3]=A
+  // アルファ値（透明度）が0でない時だけ更新する（透明な場所で黒くなるのを防ぐ）
+  if (pixel[3] > 0) {
+    updateCurrentColor(pixel[0], pixel[1], pixel[2]);
+  }
+});
+	displayCanvas.addEventListener('pointermove', e => {
+  const rect = displayCanvas.getBoundingClientRect();
+
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  if (x < 0 || y < 0 || x >= imgWidth || y >= imgHeight) return;
+
+  // マス番号
+  const mx = Math.floor(x / BLOCK_SIZE);
+  const my = Math.floor(y / BLOCK_SIZE);
+
+  const [r, g, b, a] = mosaicCtx.getImageData(mx, my, 1, 1).data;
+  if (a !== 255) return;
+
+  const css = `rgb(${r}, ${g}, ${b})`;
+  preview.style.background = css;
+  value.textContent = css;
+});
+
+
+  document.getElementById('saturationRange').addEventListener('input', applySaturation);
+});</script>
+	<script>
+		/* --- ピンチイン・ピンチアウト制御 --- */
+const wrapper = document.getElementById('canvasWrapper');
+const targetCanvas = document.getElementById('coloringCanvas');
+
+let scale = 1;
+let evCache = [];
+let prevDiff = -1;
+
+wrapper.addEventListener('pointerdown', (ev) => {
+  evCache.push(ev);
+});
+
+wrapper.addEventListener('pointermove', (ev) => {
+  // キャッシュの更新
+  const index = evCache.findIndex((cachedEv) => cachedEv.pointerId === ev.pointerId);
+  evCache[index] = ev;
+
+  // 2本指操作の場合
+  if (evCache.length === 2) {
+    // 2点間の距離を計算
+    const curDiff = Math.hypot(evCache[0].clientX - evCache[1].clientX, evCache[0].clientY - evCache[1].clientY);
+
+    if (prevDiff > 0) {
+      if (curDiff > prevDiff) {
+        scale += 0.02; // 拡大
+      } else if (curDiff < prevDiff) {
+        scale -= 0.02; // 縮小
+      }
+      // スケールの制限（0.5倍〜3倍）
+      scale = Math.min(Math.max(0.5, scale), 3);
+      targetCanvas.style.transform = `scale(${scale})`;
+    }
+    prevDiff = curDiff;
+  }
+});
+
+wrapper.addEventListener('pointerup', (ev) => {
+  evCache = evCache.filter((cachedEv) => cachedEv.pointerId !== ev.pointerId);
+  if (evCache.length < 2) prevDiff = -1;
+});
+		
+		
+		function resetAndGoTop() {
+  // 1. 全ての画面（camera-screenやpicker-screenなど）を非表示にする
+  const screens = [
+    'cameraScreen', 
+    'previewConfirmScreen', 
+    'pickerScreen', 
+    'coloringScreen', 
+    'scoreScreen'
+  ];
+  screens.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+
+  // 2. モーダル類を非表示にする
+  document.getElementById('modal').style.display = 'none';
+  document.getElementById('resultModal').style.display = 'none';
+
+  // 3. ゲーム変数のリセット
+  selectedColors = [];
+  currentSessionColorCount = 0;
+  isCanvasInitialized = false; 
+  
+  // 4. キャンバスのクリア（任意：次回の描画トラブルを防ぐ）
+  const coloringCanvas = document.getElementById('coloringCanvas');
+  const ctx = coloringCanvas.getContext('2d');
+  ctx.clearRect(0, 0, coloringCanvas.width, coloringCanvas.height);
+
+  // 5. スクロール禁止を解除
+  document.body.style.overflow = '';
+
+  // 6. アプリのトップ（ステージ一覧）は常に背後にあるため、
+  // 他のスクリーンを隠すだけで実質的に「戻った」状態になります。
+  
+  // もしリロードして完全に初期化したい場合は以下を有効にしてください
+  // window.location.reload(); 
+}
+	</script>
+</body>
+</html>
+
